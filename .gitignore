@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
+Desktop.ini
+
+# Site imagery, coordinates and exported overlays
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.tfw
+*.tifw
+*.tfwx
+*.wld
+*.prj
+*.aux.xml
+*.ovr
+*.kmz
+*.kml
+
+# Local planning notes
+/docs/review.md

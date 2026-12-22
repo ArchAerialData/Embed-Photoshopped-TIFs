@@ -1,0 +1,8 @@
+name: geotiff
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - gdal>=3.10,<4
+  - numpy>=2,<3
+  - pyside6>=6.8,<7

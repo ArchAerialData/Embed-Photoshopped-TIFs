@@ -1,0 +1,75 @@
+﻿GeoTIFF batch injector
+======================
+
+Inject GeoReference.cmd
+  Embeds the affine georeference from a world file and the coordinate system
+  from a PRJ or TIFF auxiliary XML into an existing TIFF. The TIFF is updated
+  in place; its image pixels and compression are not re-created.
+
+Inject GeoReference
+-------------------
+Drag any of the following onto "Inject GeoReference.cmd":
+
+  * One or more .tif/.tiff files
+  * One or more folders (searched recursively)
+  * A mixed selection of TIFF, .tfw/.tifw/.tfwx/.wld, .prj, and
+    .tif.aux.xml files
+
+Each TIFF must have one filename-matched world file and projection source.
+The projection may be a PRJ or a TIFF auxiliary XML containing an SRS/WKT.
+For example:
+
+  1.tif + 1.tfw + 1.prj
+  2.tif + 2.tfw + 2.prj
+  3.tif + 3.tfwx + 3.tif.aux.xml
+
+If only a TIFF is dropped, matching sidecars in its own folder are found
+automatically. Sidecars dropped from a different folder are matched globally
+by filename. A sidecar in the TIFF's own folder takes priority. When an
+auxiliary XML is used, the affine transform still comes from the world file;
+only the coordinate system is read from the XML.
+
+The console reports [UPDATED] only after reopening the TIFF and verifying its
+internal GeoTIFF transform and coordinate system without consulting sidecars.
+It reports [ALREADY OK] for a TIFF whose existing internal tags already match.
+
+Checking Photoshop canvas alignment
+-----------------------------------
+Keep the original internally georeferenced TIFF beside the edit as
+"<edit name>-original.tif", or in a sibling folder ending in "Original" or
+"Originals" with the edited stem or the "-original" suffix. Both .tif and
+.tiff are supported. A normal drag-and-drop then checks the proposed world
+file against image detail in the original before writing or reporting success.
+The original serves as a read-only reference when both are dropped together.
+For a different layout, specify the original and one edit explicitly:
+
+  "Inject GeoReference.cmd" --reference "source.tif" "edited.tif"
+
+The check samples patches across the overlap using GDAL and NumPy. It supports
+padding and cropping on the original pixel grid. If the world file places
+the patches incorrectly, or too little recognizable detail remains, the
+injector skips that edit. Without a reference it still embeds the sidecars
+and reports that image alignment was unchecked.
+
+To correct a world file after a confirmed canvas shift, use the original
+world file as the starting point. If a feature at (col, row) in the original
+is at (col + dx, row + dy) in the edit, keep lines 1-4 (A, D, B, E) and set
+line 5 to C - A*dx - B*dy and line 6 to F - D*dx - E*dy. Rerun the injector
+and regenerate any overlay from the corrected TIFF.
+
+Safety notes
+------------
+Close the TIFF in Photoshop, ArcGIS, and other programs before running this.
+Do not interrupt the process while a TIFF is being updated. Keep normal project
+backups for irreplaceable imagery. Existing georeference tags are overwritten;
+image pixels are not changed. The batch launcher leaves sidecar files intact.
+
+Photoshop TIFFs may contain nested SubIFDs and very large private layer-data
+tags. The injector preserves those entries at their existing locations and
+appends only a small replacement TIFF directory containing the GeoTIFF tags.
+
+Supported names
+---------------
+TIFF:       .tif, .tiff
+World file: .tfw, .tifw, .tfwx, .wld
+Projection: .prj, .tif.aux.xml, .tiff.aux.xml
